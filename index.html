@@ -70,7 +70,7 @@ if(cur=='Settings'){h=`<div class="card"><h3>⚙️ Settings</h3>
 document.getElementById('main').innerHTML=h}
 function tradeTable(){return S.trades.length?`<table><tr><th>Time</th><th>Naam</th><th>Conf.</th><th>Used</th><th>P&L</th></tr>${S.trades.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.sym}</td><td>${t.conf}%</td><td>${money(t.amt)}</td><td class="${t.pnl>=0?'green':'red'}">${money(t.pnl)}</td></tr>`).join('')}</table>`:'<p>Abhi koi trade nahi hai.</p>'}
 async function checkServer(){S.server='⏳ Server jag raha hai, 50 second tak lag sakta hai...';draw();
-try{const r=await fetch(SERVER);const d=await r.json();S.server='✅ '+d.status+' | '+d.message+' | '+new Date().toLocaleTimeString()}
+try{const r=await fetch(SERVER+'/status');const d=await r.json();S.server='✅ '+d.status+' | '+d.message+' | '+new Date().toLocaleTimeString()}
 catch(e){S.server='❌ Jawab nahi aaya, 1 minute baad phir dabao'}save();draw()}
 function research(){S.lessons.push({date:new Date().toLocaleDateString('en-IN'),text:'Research hua: 90%+ confidence wale hi paper ke liye chune, baki par NO TRADE.'});save();alert('Research ho gaya, Yaad me save bhi ho gaya ✓');draw()}
 function paper(){const conf=+document.getElementById('conf').value,amt=+document.getElementById('amt').value,sym=document.getElementById('sym').value;
@@ -85,7 +85,7 @@ save();alert('✅ Paper trade save ho gaya\nResult: '+money(pnl-chg)+'\nLive tra
 function addLesson(){const t=prompt('Aaj brain ne kya seekha?');if(t){S.lessons.push({date:new Date().toLocaleDateString('en-IN'),text:t});save();draw()}}
 function settings(){S.capital=+cap.value;S.confidence=+cf.value;S.maxTrades=+mt.value;S.risk=+rk.value;save();alert('Save ho gaya ✓');cur='Dashboard';draw()}
 async function loadPrices(){const el=document.getElementById('prices');if(!el)return;el.textContent='Price load ho raha hai...';
-try{const r=await fetch(SERVER+'/prices');const d=await r.json();
+try{const r=await fetch(SERVER+'/prices',{cache:'no-store'});const d=await r.json();
 el.innerHTML=Object.entries(d.prices).map(([k,v])=>v.price?`<div>${k} <b>${v.price}</b> <span class="${v.changePct>=0?'green':'red'}">${v.changePct}%</span></div>`:`<div>${k} — price nahi aaya</div>`).join('')+'<p class="muted">Market band ho to ye aakhri price hai, hilega nahi.</p>';}
 catch(e){el.textContent='Price nahi aaya, server jag raha hoga, 1 minute baad Refresh dabao.'}}
 draw();checkServer();loadPrices();setInterval(loadPrices,60000);setInterval(()=>{if(S.auto)checkServer()},240000);
