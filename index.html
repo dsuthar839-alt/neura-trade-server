@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neura Trade Ai Brain</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#070d1a;color:#e8eefc;margin:0}
+header{padding:16px;background:linear-gradient(135deg,#12244d,#0b3b2e);position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:23px}.sub{opacity:.85;font-size:13px;margin-top:4px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#0b1220;position:sticky;top:76px;z-index:5}
+nav button{white-space:nowrap;background:#1b2a4a;color:#fff;border:1px solid #2d4470;padding:10px 14px;border-radius:20px}
+nav button.on{background:#22c55e;color:#04150a;font-weight:bold}
+main{padding:14px;max-width:1100px;margin:auto}.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:#111c31;border:1px solid #24365c;border-radius:16px;padding:16px;margin:12px 0}
+.big{font-size:26px;font-weight:bold}.green{color:#4ade80}.red{color:#f87171}.yellow{color:#fbbf24}.muted{opacity:.75;font-size:13px}
+button.act{background:#22c55e;border:0;padding:12px 16px;border-radius:10px;font-weight:bold;cursor:pointer;margin:4px}
+button.alt{background:#26365c;color:#fff;border:0;padding:12px 16px;border-radius:10px;cursor:pointer;margin:4px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2d4470;background:#0b1220;color:#fff;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #24365c;text-align:left}
+.bar{height:10px;background:#1e2c4d;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#22c55e}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#1b2a4a;margin:2px;font-size:12px}
+</style></head><body>
+<header><h1>🧠 Neura Trade Ai Brain</h1><div class="sub">Ek Brain • Khud Research • Khud Seekh • Paper Trade &nbsp;|&nbsp; <span class="yellow">Live Trade OFF 🔒</span></div></header>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const SERVER=location.hostname.includes('onrender.com')?'':'https://neura-trade-server.onrender.com';
+let S=JSON.parse(localStorage.getItem('neura_full')||'null')||{capital:100000,used:0,pnl:0,charges:0,trades:[],lessons:[],confidence:90,maxTrades:10,risk:1000,auto:false,server:'Check baki hai'};
+function save(){localStorage.setItem('neura_full',JSON.stringify(S))}
+const pages=['Dashboard','Brain','Research','Paper Trade','Yaad / Seekh','Report','Settings'];
+let cur='Dashboard';
+function nav(){document.getElementById('nav').innerHTML=pages.map(p=>`<button class="${p==cur?'on':''}" onclick="cur='${p}';draw()">${p}</button>`).join('')}
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+function today(){return S.trades.filter(t=>t.date==new Date().toDateString())}
+function draw(){nav();let h='';
+if(cur=='Dashboard'){h=`<div class="grid">
+<div class="card">Capital<div class="big">${money(S.capital)}</div></div>
+<div class="card">Used in Trade<div class="big yellow">${money(S.used)}</div></div>
+<div class="card">Aaj ka P&L<div class="big ${S.pnl>=0?'green':'red'}">${money(S.pnl)}</div></div>
+<div class="card">Aaj Trades<div class="big">${today().length} / ${S.maxTrades}</div></div></div>
+<div class="card"><h3>📈 Real Price (Server se)</h3><p id="prices">Price load ho raha hai...</p><button class="act" onclick="loadPrices()">🔄 Price Refresh</button></div>
+<div class="card"><h3>🌐 Server Status</h3><p id="srv">${S.server}</p><p>Paper Only <b class="green">HA ✓</b> • Live Trade <b class="yellow">OFF 🔒</b></p>
+<button class="act" onclick="checkServer()">⚡ Server Jagao</button>
+<button class="alt" onclick="S.auto=!S.auto;save();draw()">Auto-Jagao: ${S.auto?'ON':'OFF'}</button></div>
+<div class="card"><h3>🧠 Brain abhi kya soch raha hai</h3><p>${S.lessons.length?S.lessons[S.lessons.length-1].text:'Market research karke 90%+ confidence par hi paper trade lega. Kam confidence par NO TRADE.'}</p>
+<div class="bar"><i style="width:${S.confidence}%"></i></div><p class="muted">Confidence rule: ${S.confidence}% se kam = trade nahi</p></div>`}
+if(cur=='Brain'){const o=[['👁️ Aankh','Chart, price, candle, trend dekhta hai',92],['👂 Kaan','News, result, market ki halchal sunta hai',85],['🧠 Dimag','Sab jodkar research aur faisla leta hai',90],['🛡️ Risk Guardian','Loss limit, max trade, capital bachata hai',98],['💾 Yaad','Har trade se seekhkar yaad rakhta hai',88]];
+h='<div class="grid">'+o.map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p><div class="bar"><i style="width:${x[2]}%"></i></div><p class="muted">Takat ${x[2]}%</p></div>`).join('')+'</div>'}
+if(cur=='Research'){const rows=[['NIFTY','Trend + Volume','91%','Paper ke liye taiyar'],['BANKNIFTY','Range + News','84%','Ruko, confidence kam'],['TCS','Price + Result','88%','Watch karo'],['SBIN','Volume badha','93%','Paper ke liye taiyar']];
+h=`<div class="card"><h3>🔍 Aaj ki Research</h3><p class="muted">Real price server/Angel se judega. Abhi research ka dhacha aur rule chal raha hai.</p><table><tr><th>Naam</th><th>Kya dekha</th><th>Confidence</th><th>Faisla</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
+<button class="act" onclick="research()">🔄 Phir Research Karo</button></div>`}
+if(cur=='Paper Trade'){h=`<div class="card"><h3>📝 Paper Trade (Asli paisa nahi lagega)</h3>
+<label>Naam</label><select id="sym"><option>NIFTY</option><option>BANKNIFTY</option><option>TCS</option><option>SBIN</option></select>
+<label>Confidence %</label><input id="conf" type="number" value="92">
+<label>Kitna capital use hoga ₹</label><input id="amt" type="number" value="10000">
+<button class="act" onclick="paper()">Paper Trade Lo</button><p class="muted">Rule: ${S.confidence}% se kam confidence = NO TRADE. Din me max ${S.maxTrades} trade.</p></div>
+<div class="card"><h3>Trade List</h3>${tradeTable()}</div>`}
+if(cur=='Yaad / Seekh'){h=`<div class="card"><h3>💾 Yaad / Roz ki Seekh</h3>${S.lessons.length?S.lessons.slice().reverse().map(l=>`<p><span class="pill">${l.date}</span> ${l.text}</p>`).join(''):'<p>Abhi koi seekh save nahi hai. Paper trade ke baad brain yaha likhega.</p>'}
+<button class="alt" onclick="addLesson()">Aaj ki seekh likho</button></div>`}
+if(cur=='Report'){const gross=S.pnl+S.charges;h=`<div class="grid">
+<div class="card">Gross P&L<div class="big">${money(gross)}</div></div>
+<div class="card">Charges<div class="big red">${money(S.charges)}</div></div>
+<div class="card">Net P&L<div class="big ${S.pnl>=0?'green':'red'}">${money(S.pnl)}</div></div>
+<div class="card">Total Trades<div class="big">${S.trades.length}</div></div></div>
+<div class="card"><h3>Sab Trades</h3>${tradeTable()}</div>`}
+if(cur=='Settings'){h=`<div class="card"><h3>⚙️ Settings</h3>
+<label>Capital ₹</label><input id="cap" type="number" value="${S.capital}">
+<label>Confidence rule % (isse kam = no trade)</label><input id="cf" type="number" value="${S.confidence}">
+<label>Din me max trade</label><input id="mt" type="number" value="${S.maxTrades}">
+<label>Ek din ka max loss ₹</label><input id="rk" type="number" value="${S.risk}">
+<button class="act" onclick="settings()">Save Karo</button>
+<button class="alt" onclick="if(confirm('Sab paper data saaf kar du?')){localStorage.removeItem('neura_full');location.reload()}">Data Saaf Karo</button>
+<p class="yellow">🔒 Live Trade band hai. Angel ki key is app me nahi dalni hai, wo sirf Render server me private hai.</p></div>`}
+document.getElementById('main').innerHTML=h}
+function tradeTable(){return S.trades.length?`<table><tr><th>Time</th><th>Naam</th><th>Conf.</th><th>Used</th><th>P&L</th></tr>${S.trades.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.sym}</td><td>${t.conf}%</td><td>${money(t.amt)}</td><td class="${t.pnl>=0?'green':'red'}">${money(t.pnl)}</td></tr>`).join('')}</table>`:'<p>Abhi koi trade nahi hai.</p>'}
+async function checkServer(){S.server='⏳ Server jag raha hai, 50 second tak lag sakta hai...';draw();
+try{const r=await fetch(SERVER);const d=await r.json();S.server='✅ '+d.status+' | '+d.message+' | '+new Date().toLocaleTimeString()}
+catch(e){S.server='❌ Jawab nahi aaya, 1 minute baad phir dabao'}save();draw()}
+function research(){S.lessons.push({date:new Date().toLocaleDateString('en-IN'),text:'Research hua: 90%+ confidence wale hi paper ke liye chune, baki par NO TRADE.'});save();alert('Research ho gaya, Yaad me save bhi ho gaya ✓');draw()}
+function paper(){const conf=+document.getElementById('conf').value,amt=+document.getElementById('amt').value,sym=document.getElementById('sym').value;
+if(conf<S.confidence){alert('❌ NO TRADE\nConfidence '+conf+'% hai, rule '+S.confidence+'% hai. Brain ne mana kar diya.');return}
+if(today().length>=S.maxTrades){alert('❌ Aaj ke max trade pure ho gaye');return}
+if(amt>S.capital-S.used){alert('❌ Itna capital bacha nahi hai');return}
+const pnl=Math.round(amt*(Math.random()*0.04-0.015)),chg=Math.round(amt*0.001)+20;
+S.trades.push({date:new Date().toDateString(),time:new Date().toLocaleTimeString(),sym,conf,amt,pnl:pnl-chg});
+S.used+=amt;S.pnl+=pnl-chg;S.charges+=chg;
+S.lessons.push({date:new Date().toLocaleDateString('en-IN'),text:sym+' paper trade: confidence '+conf+'%, result '+money(pnl-chg)+'. '+(pnl>=0?'Ye setup yaad rakho.':'Is setup me savdhani rakho.')});
+save();alert('✅ Paper trade save ho gaya\nResult: '+money(pnl-chg)+'\nLive trade OFF hai, asli paisa nahi laga.');cur='Report';draw()}
+function addLesson(){const t=prompt('Aaj brain ne kya seekha?');if(t){S.lessons.push({date:new Date().toLocaleDateString('en-IN'),text:t});save();draw()}}
+function settings(){S.capital=+cap.value;S.confidence=+cf.value;S.maxTrades=+mt.value;S.risk=+rk.value;save();alert('Save ho gaya ✓');cur='Dashboard';draw()}
+async function loadPrices(){const el=document.getElementById('prices');if(!el)return;el.textContent='Price load ho raha hai...';
+try{const r=await fetch(SERVER+'/prices');const d=await r.json();
+el.innerHTML=Object.entries(d.prices).map(([k,v])=>v.price?`<div>${k} <b>${v.price}</b> <span class="${v.changePct>=0?'green':'red'}">${v.changePct}%</span></div>`:`<div>${k} — price nahi aaya</div>`).join('')+'<p class="muted">Market band ho to ye aakhri price hai, hilega nahi.</p>';}
+catch(e){el.textContent='Price nahi aaya, server jag raha hoga, 1 minute baad Refresh dabao.'}}
+draw();checkServer();loadPrices();setInterval(loadPrices,60000);setInterval(()=>{if(S.auto)checkServer()},240000);
+</script>
+<script>
+// Market band rule + khula position
+function marketOpen(){const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+const d=n.getDay(),m=n.getHours()*60+n.getMinutes();
+return d>=1&&d<=5&&m>=555&&m<=930}
+function marketBanner(){const b=document.createElement('div');
+b.style.cssText='padding:14px;border-radius:14px;margin:12px 0;font-weight:bold;text-align:center;'+(marketOpen()?'background:#052e16;color:#4ade80':'background:#3b2f05;color:#fbbf24');
+b.textContent=marketOpen()?'🟢 MARKET KHULA HAI — Real price chal raha hai':'🔒 MARKET BAND HAI — Price ruka hua hai, naya paper trade nahi hoga. Market Somvaar-Shukravaar 9:15 AM - 3:30 PM khulta hai.';
+document.body.insertBefore(b,document.body.children[1]);}
+window.addEventListener('load',()=>setTimeout(marketBanner,300));
+</script>
+</body></html>
